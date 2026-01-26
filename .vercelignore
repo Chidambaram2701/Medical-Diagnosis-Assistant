@@ -1,0 +1,16 @@
+# Exclude large models from Vercel Serverless Functions
+*.pth
+vit_small_chest_xray_model.pth
+bone_model.pth
+chest_model.pth
+
+# Exclude source code folders not needed in the function bundle
+frontend/
+backend/
+.git/
+node_modules/
+public/
+
+# Exclude root Python/Streamlit files to avoid triggering root-level builds
+app.py
+requirements.txt

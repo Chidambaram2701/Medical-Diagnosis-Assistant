@@ -175,7 +175,7 @@ if ML_AVAILABLE:
             print(f"Error loading model: {e}")
             return None 
 
-@app.post("/predict")
+@app.post("/api/predict")
 async def predict_endpoint(module: str = Form(...), file: UploadFile = File(...)):
     try:
         # Determine model details
@@ -233,7 +233,7 @@ class ReportRequest(BaseModel):
     confidence: float
     advice: dict
 
-@app.post("/report")
+@app.post("/api/report")
 async def generate_report(req: ReportRequest):
     class PDF(FPDF):
         def header(self):
