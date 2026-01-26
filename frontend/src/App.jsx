@@ -27,7 +27,8 @@ function App() {
       setResult(data);
     } catch (error) {
       console.error("API Error Details:", error.response || error);
-      alert(`Analysis failed: ${error.response?.data?.detail || error.message}. \n\nCheck if the backend URL is correct and the service is active.`);
+      const targetUrl = (import.meta.env.VITE_API_URL || 'RELATIVE_PATH');
+      alert(`Analysis failed: ${error.message}. \n\nTarget URL: ${targetUrl}/api/predict \n\nCheck if this URL matches your backend and is active.`);
     } finally {
       setLoading(false);
     }

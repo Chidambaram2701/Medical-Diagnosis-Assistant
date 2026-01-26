@@ -27,7 +27,11 @@ app = FastAPI(title="MediVision Pro API")
 # Enable CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "*",
+        "https://medical-diagnosis-assistant-1-p5cy.onrender.com",
+        "https://medical-diagnosis-assistant-khzn.onrender.com"
+    ],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
