@@ -3,7 +3,8 @@ import axios from 'axios';
 // Use environment variable or default to empty string for relative paths (handled by Vercel rewrite)
 // In development (local), Vite proxy or strict localhost can still be used if configured, 
 // but for now we default to empty string so requests go to /predict which Vercel rewrites to backend.
-const API_URL = import.meta.env.VITE_API_URL || '';
+// Sanitize API_URL: remove trailing slash if present
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export const predictImage = async (file, module) => {
     const formData = new FormData();

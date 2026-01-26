@@ -26,8 +26,8 @@ function App() {
       const data = await predictImage(file, module);
       setResult(data);
     } catch (error) {
-      console.error(error);
-      alert("Analysis failed. Ensure backend is running.");
+      console.error("API Error Details:", error.response || error);
+      alert(`Analysis failed: ${error.response?.data?.detail || error.message}. \n\nCheck if the backend URL is correct and the service is active.`);
     } finally {
       setLoading(false);
     }
