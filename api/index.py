@@ -1,7 +1,7 @@
 import os
 import base64
 from io import BytesIO
-from fpdf import FPDF
+from fpdf2 import FPDF
 import datetime
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.staticfiles import StaticFiles
