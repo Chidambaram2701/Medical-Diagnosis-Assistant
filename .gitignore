@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+venv/
+.DS_Store
+dist/
+.vscode/
+*.pth
+backend/venv/
+frontend/dist/
+frontend/node_modules/
