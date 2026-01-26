@@ -186,6 +186,7 @@ if ML_AVAILABLE:
 
 @app.post("/api/predict")
 async def predict_endpoint(module: str = Form(...), file: UploadFile = File(...)):
+    print(f"DEBUG: Received predict request for module: {module}")
     try:
         # Determine model details
         is_chest = "Chest" in module
@@ -220,8 +221,11 @@ async def predict_endpoint(module: str = Form(...), file: UploadFile = File(...)
                     
                 predicted_class = classes[predicted.item()]
                 conf_value = confidence.item()
-        
-        # Get Advice (Works for both Real and Mock)
+                print(f"DEBUG: ML Prediction: {predicted_class} ({conf_value*100:.2f}%)")
+            else:
+                print("DEBUG: Using Mock Mode (Model not found)")
+        else:
+            print("DEBUG: Using Mock Mode (ML Libraries missing)")
         advice = MEDICAL_ADVICE.get(predicted_class, MEDICAL_ADVICE["Normal"])
         
         return JSONResponse({

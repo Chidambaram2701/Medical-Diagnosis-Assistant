@@ -14,11 +14,8 @@ export const predictImage = async (file, module) => {
 
     // If API_URL is empty, this requests '/predict' relative to domain
     // We need to ensure Vercel routes '/predict' to the backend
-    const response = await axios.post(`${API_URL}/api/predict`, formData, {
-        headers: {
-            'Content-Type': 'multipart/form-data',
-        },
-    });
+    // Let Axios handle the multipart boundary automatically
+    const response = await axios.post(`${API_URL}/api/predict`, formData);
     return response.data;
 };
 
