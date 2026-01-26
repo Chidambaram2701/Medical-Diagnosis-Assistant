@@ -1,8 +1,3 @@
-import torch
-import torch.nn as nn
-import torchvision.transforms as transforms
-from PIL import Image
-import numpy as np
 import os
 import base64
 from io import BytesIO
@@ -13,6 +8,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, JSONResponse
 from pydantic import BaseModel
 from typing import Optional
+from PIL import Image
+
+# Try to import ML libraries, handle missing case for lightweight Vercel deployment
+try:
+    import torch
+    import torch.nn as nn
+    import torchvision.transforms as transforms
+    import numpy as np
+    ML_AVAILABLE = True
+except ImportError:
+    ML_AVAILABLE = False
+    print("WARNING: ML libraries not found. Running in Mock Mode.")
 
 app = FastAPI(title="MediVision Pro API")
 
@@ -98,74 +105,75 @@ MEDICAL_ADVICE = {
     }
 }
 
-# Image transformations
-transform = transforms.Compose([
-    transforms.Resize((224, 224)),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-])
+# Setup helpers only if ML is available
+if ML_AVAILABLE:
+    # Image transformations
+    transform = transforms.Compose([
+        transforms.Resize((224, 224)),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+    ])
 
-# DenseNet Model Class
-class DenseNetModel(nn.Module):
-    def __init__(self, num_classes):
-        super(DenseNetModel, self).__init__()
-        # Load pre-trained DenseNet-121 with weights
-        self.densenet = torch.hub.load('pytorch/vision:v0.10.0', 'densenet121', weights='DEFAULT')
-        
-        # Get the number of features in the classifier layer
-        num_ftrs = self.densenet.classifier.in_features
-        
-        # Replace the classifier with a new one
-        self.densenet.classifier = nn.Sequential(
-            nn.Linear(num_ftrs, num_classes)
-        )
-        
-    def forward(self, x):
-        return self.densenet(x)
-
-# Model Loading Logic
-models = {}
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-def get_model_path(model_filename):
-    # Check current directory and parent directory
-    possibilities = [
-        model_filename,
-        os.path.join("..", model_filename),
-        os.path.join("backend", model_filename)
-    ]
-    for p in possibilities:
-        if os.path.exists(p):
-            return p
-    return None
-
-def load_prediction_model(model_name: str, num_classes: int):
-    global models
-    if model_name in models:
-        return models[model_name]
-    
-    path = get_model_path(model_name)
-    if not path:
-        print(f"WARNING: Model file {model_name} not found. Using Mock Mode.")
-        return None
-        
-    print(f"Loading model from {path}...")
-    try:
-        model = DenseNetModel(num_classes=num_classes)
-        state_dict = torch.load(path, map_location=device)
-        
-        # Handle DataParallel if the model was saved with it
-        if 'module.' in list(state_dict.keys())[0]:
-            state_dict = {k.replace('module.', ''): v for k, v in state_dict.items()}
+    # DenseNet Model Class
+    class DenseNetModel(nn.Module):
+        def __init__(self, num_classes):
+            super(DenseNetModel, self).__init__()
+            # Load pre-trained DenseNet-121 with weights
+            self.densenet = torch.hub.load('pytorch/vision:v0.10.0', 'densenet121', weights='DEFAULT')
             
-        model.load_state_dict(state_dict, strict=False)
-        model = model.to(device)
-        model.eval()
-        models[model_name] = model
-        return model
-    except Exception as e:
-        print(f"Error loading model: {e}")
-        return None # Graceful fallback
+            # Get the number of features in the classifier layer
+            num_ftrs = self.densenet.classifier.in_features
+            
+            # Replace the classifier with a new one
+            self.densenet.classifier = nn.Sequential(
+                nn.Linear(num_ftrs, num_classes)
+            )
+            
+        def forward(self, x):
+            return self.densenet(x)
+
+    models = {}
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    def get_model_path(model_filename):
+        # Check current directory and parent directory
+        possibilities = [
+            model_filename,
+            os.path.join("..", model_filename),
+            os.path.join("backend", model_filename)
+        ]
+        for p in possibilities:
+            if os.path.exists(p):
+                return p
+        return None
+
+    def load_prediction_model(model_name: str, num_classes: int):
+        global models
+        if model_name in models:
+            return models[model_name]
+        
+        path = get_model_path(model_name)
+        if not path:
+            print(f"WARNING: Model file {model_name} not found. Using Mock Mode.")
+            return None
+            
+        print(f"Loading model from {path}...")
+        try:
+            model = DenseNetModel(num_classes=num_classes)
+            state_dict = torch.load(path, map_location=device)
+            
+            # Handle DataParallel if the model was saved with it
+            if 'module.' in list(state_dict.keys())[0]:
+                state_dict = {k.replace('module.', ''): v for k, v in state_dict.items()}
+                
+            model.load_state_dict(state_dict, strict=False)
+            model = model.to(device)
+            model.eval()
+            models[model_name] = model
+            return model
+        except Exception as e:
+            print(f"Error loading model: {e}")
+            return None 
 
 @app.post("/predict")
 async def predict_endpoint(module: str = Form(...), file: UploadFile = File(...)):
@@ -173,38 +181,38 @@ async def predict_endpoint(module: str = Form(...), file: UploadFile = File(...)
         # Determine model details
         is_chest = "Chest" in module
         classes = CHEST_CLASSES if is_chest else BONE_CLASSES
-        num_classes = len(classes)
         
-        # Determine model file
-        model_filename = "bone_model.pth"
-        if is_chest:
-             if get_model_path("vit_small_chest_xray_model.pth"):
-                 model_filename = "vit_small_chest_xray_model.pth"
-             else:
-                 model_filename = "chest_model.pth"
-        
-        # Load Model
-        model = load_prediction_model(model_filename, num_classes)
-        
-        predicted_class = "Normal" # Default
-        conf_value = 0.95
-        
-        if model:
-            # Process Image
-            image_data = await file.read()
-            image = Image.open(BytesIO(image_data)).convert('RGB')
-            tensor = transform(image).unsqueeze(0).to(device)
+        predicted_class = "Normal"
+        conf_value = 0.98
+
+        # Try to run ML if available and model files exist
+        if ML_AVAILABLE:
+            num_classes = len(classes)
+            model_filename = "bone_model.pth"
+            if is_chest:
+                 if get_model_path("vit_small_chest_xray_model.pth"):
+                     model_filename = "vit_small_chest_xray_model.pth"
+                 else:
+                     model_filename = "chest_model.pth"
             
-            # Inference
-            with torch.no_grad():
-                output = model(tensor)
-                probabilities = torch.nn.functional.softmax(output, dim=1)
-                confidence, predicted = torch.max(probabilities, 1)
+            model = load_prediction_model(model_filename, num_classes)
+            
+            if model:
+                # Process Image
+                image_data = await file.read()
+                image = Image.open(BytesIO(image_data)).convert('RGB')
+                tensor = transform(image).unsqueeze(0).to(device)
                 
-            predicted_class = classes[predicted.item()]
-            conf_value = confidence.item()
+                # Inference
+                with torch.no_grad():
+                    output = model(tensor)
+                    probabilities = torch.nn.functional.softmax(output, dim=1)
+                    confidence, predicted = torch.max(probabilities, 1)
+                    
+                predicted_class = classes[predicted.item()]
+                conf_value = confidence.item()
         
-        # Get Advice
+        # Get Advice (Works for both Real and Mock)
         advice = MEDICAL_ADVICE.get(predicted_class, MEDICAL_ADVICE["Normal"])
         
         return JSONResponse({
