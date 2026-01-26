@@ -1,13 +1,18 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:8000';
+// Use environment variable or default to empty string for relative paths (handled by Vercel rewrite)
+// In development (local), Vite proxy or strict localhost can still be used if configured, 
+// but for now we default to empty string so requests go to /predict which Vercel rewrites to backend.
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 export const predictImage = async (file, module) => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('module', module);
 
-    const response = await axios.post(`${API_URL}/predict`, formData, {
+    // If API_URL is empty, this requests '/predict' relative to domain
+    // We need to ensure Vercel routes '/predict' to the backend
+    const response = await axios.post(`${API_URL}/api/predict`, formData, {
         headers: {
             'Content-Type': 'multipart/form-data',
         },
@@ -16,9 +21,8 @@ export const predictImage = async (file, module) => {
 };
 
 export const generateReport = async (reportData) => {
-    // reportData should be { module, diagnosis, confidence, advice: {...} }
-    const response = await axios.post(`${API_URL}/report`, reportData, {
-        responseType: 'blob', // Important for PDF download
+    const response = await axios.post(`${API_URL}/api/report`, reportData, {
+        responseType: 'blob',
     });
     return response.data;
 };
