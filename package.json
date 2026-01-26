@@ -3,7 +3,8 @@
     "version": "1.0.0",
     "private": true,
     "scripts": {
-        "build": "cd frontend && npm install && npm run build && cd .. && mkdir -p public && cp -r frontend/dist/* public/"
+        "build": "cd frontend && npm install && npm run build && cd .. && mkdir -p public && cp -r frontend/dist/* public/",
+        "start": "gunicorn -w 4 -k uvicorn.workers.UvicornWorker api.index:app"
     },
     "engines": {
         "node": "20.x"

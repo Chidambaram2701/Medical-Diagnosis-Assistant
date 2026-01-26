@@ -4,6 +4,7 @@ from io import BytesIO
 from fpdf import FPDF
 import datetime
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, JSONResponse
 from pydantic import BaseModel
@@ -298,3 +299,8 @@ async def generate_report(req: ReportRequest):
     return Response(content=pdf_bytes, media_type="application/pdf", headers={
         "Content-Disposition": f"attachment; filename=Clinical_Report_{datetime.datetime.now().strftime('%Y%m%d')}.pdf"
     })
+
+# Serve Static Files (React Frontend)
+# This should be at the end to avoid intercepting /api routes
+if os.path.exists("public"):
+    app.mount("/", StaticFiles(directory="public", html=True), name="static")
