@@ -33,6 +33,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/api/health")
+async def health_check():
+    return {"status": "ok", "mode": "ML Available" if ML_AVAILABLE else "Mock Mode"}
+
 # Constants
 CHEST_CLASSES = [
     "Atelectasis", "Cardiomegaly", "Consolidation", "Edema", 

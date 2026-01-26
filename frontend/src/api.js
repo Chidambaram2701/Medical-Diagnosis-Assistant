@@ -7,6 +7,7 @@ import axios from 'axios';
 const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export const predictImage = async (file, module) => {
+    console.log(`Targeting Backend: ${API_URL}/api/predict`);
     const formData = new FormData();
     formData.append('file', file);
     formData.append('module', module);
