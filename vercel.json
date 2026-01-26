@@ -5,24 +5,8 @@
             "destination": "/api/index.py"
         },
         {
-            "source": "/assets/(.*)",
-            "destination": "/frontend/dist/assets/$1"
-        },
-        {
-            "source": "/(.*)\\.png",
-            "destination": "/frontend/dist/$1.png"
-        },
-        {
-            "source": "/(.*)\\.svg",
-            "destination": "/frontend/dist/$1.svg"
-        },
-        {
-            "source": "/(.*)\\.ico",
-            "destination": "/frontend/dist/$1.ico"
-        },
-        {
             "source": "/(.*)",
-            "destination": "/frontend/dist/index.html"
+            "destination": "/index.html"
         }
     ]
 }
