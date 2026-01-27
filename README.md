@@ -1,4 +1,4 @@
-# 🩺 Medical Image Diagnosis Assistant (X-ray Abnormality Detection)
+# Medical Image Diagnosis Assistant (X-ray Abnormality Detection)
 
 An AI-powered web application that assists in detecting abnormalities from **Chest X-rays** and **Bone X-rays** using **Deep Learning (PyTorch)** with a modern **React + Vite** frontend.
 
@@ -6,53 +6,51 @@ This system is designed as a **clinical decision support tool** to help with ear
 
 ---
 
-## 🚀 Key Features
+##  Key Features
 
-- 🫁 Chest X-ray classification (**Normal / Pneumonia / COVID-19**)
-- 🦴 Bone fracture detection (**Fracture / Normal**)
-- 🧠 Vision Transformer (ViT) for chest abnormality detection
-- 📊 Training & validation performance visualization
-- 🔍 Explainable AI using **Grad-CAM**
-- 🌐 Clean, clinical-style web interface
-- ⚠️ Medical safety disclaimer included
+-  Chest X-ray classification ( **Normal / Pneumonia / Atelectasis / Cardiomegaly / Consolidation / Edema / Effusion / Pneumonia / Pneumothorax** )
+-  Bone fracture detection (**Fracture / Normal**)
+-  Vision Transformer (ViT) for chest abnormality detection
+- Training & validation performance visualization
+-  Explainable AI using **Grad-CAM**
+-  Clinical-style web interface
+-  Medical safety disclaimer included
 
 ---
 
-## 🎯 Problem Statement
+##  Problem Statement
 
-Doctors and radiologists analyze large volumes of X-ray images daily. Manual diagnosis is time-consuming and may lead to errors due to fatigue or workload.
+Doctors and radiologists analyze a large number of X-ray images daily. Manual diagnosis is time-consuming and may lead to errors due to fatigue and workload.
 
 This project aims to:
 - Automate X-ray image analysis
 - Provide fast and accurate predictions
-- Improve diagnostic transparency using visual explanations
+- Improve transparency using explainable AI
 - Assist healthcare professionals in early screening
 
 ---
 
-## 🏗️ System Architecture
+##  System Architecture
 
-The system consists of:
-
-### 🔹 Backend (AI Models)
+### Backend (AI Inference)
 - Built using **PyTorch**
-- Handles preprocessing, inference, and Grad-CAM visualization
+- Handles image preprocessing, inference, and Grad-CAM visualization
 - Loads trained `.pth` models
 
-### 🔹 Frontend (Web Application)
+### Frontend (Web Application)
 - Built using **React + Vite**
-- Allows image upload and displays predictions
-- Designed like a real clinical dashboard
+- Allows image upload and result visualization
+- Designed to resemble real clinical diagnostic systems
 
 ---
 
-## 🧠 Models Implemented
+
+## Models Implemented
 
 ### 1️⃣ Bone Fracture Detection Model
 - **Model File:** `bone_model.pth`
 - **Type:** CNN (Binary Classification)
 - **Classes:** Fracture / Normal
-- **Use Case:** Bone X-ray analysis
 
 ---
 
@@ -68,83 +66,83 @@ The system consists of:
 - **Model File:** `vit_small_chest_xray_model.pth`
 - **Architecture:** ViT-Small
 - **Dataset:** NIH Chest X-ray14
-- **Image Size:** 224 × 224
-- **Purpose:** Multi-label chest abnormality detection using self-attention
+- **Input Size:** 224 × 224
+- **Purpose:** Multi-label chest abnormality detection
 
 ---
 
-## 📊 Training & Evaluation Results
+## Training & Evaluation Results
 
-### 📉 Chest CNN Training & Validation Loss
+### Chest CNN – Training & Validation Loss
 Training loss decreases steadily, while validation loss shows mild overfitting.
 
-![Training and Validation Loss](assets/Screenshot_2026-01-27_092214.png)
+![Training and Validation Loss](Screenshot%202026-01-27%20092214.png)
 
 ---
 
-### 📈 Chest CNN Training & Validation Accuracy
-Training accuracy improves consistently, with stable validation accuracy.
+### Chest CNN – Training & Validation Accuracy
+Training accuracy improves consistently with stable validation accuracy.
 
-![Training and Validation Accuracy](assets/Screenshot_2026-01-27_092227.png)
-
----
-
-### 📉 Training vs Test Loss
-Training loss decreases smoothly; test loss fluctuates slightly.
-
-![Loss Curve](assets/Screenshot_2026-01-27_092332.png)
+![Training and Validation Accuracy](Screenshot%202026-01-27%20092227.png)
 
 ---
 
-### 📈 Training vs Test Accuracy
+### Training vs Test Loss
+Training loss decreases smoothly, while test loss fluctuates slightly.
+
+![Loss Curve](Screenshot%202026-01-27%20092342.png)
+
+---
+
+### Training vs Test Accuracy
 Training accuracy reaches ~99%, with test accuracy peaking at **97.28%**.
 
-![Accuracy Curve](assets/Screenshot_2026-01-27_092342.png)
+![Accuracy Curve](Screenshot%202026-01-27%20092358.png)
 
 ---
 
-## 🔍 Prediction Result & Explainability
+## Prediction Result & Explainability
 
-### ✅ Chest X-ray Prediction
-- **Predicted Class:** Pneumonia  
+### Chest X-ray Prediction
+- **Predicted Class:** Pneumonia
 - **Confidence:** 89.48%
 
-### 🔥 Grad-CAM Visualization
+### Grad-CAM Visualization
 Grad-CAM highlights lung regions responsible for the prediction, improving trust and transparency.
 
-![Grad-CAM Result](assets/Screenshot_2026-01-27_092358.png)
+![Grad-CAM Result](Screenshot%202026-01-27%20092358.png)
 
 ---
 
-## 🌐 Web Application Interface
+## Web Application Interface
 
-The web application provides a **clinical-style workflow**, closely resembling real diagnostic systems.
+The web application follows a **clinical workflow-based UI**, guiding users through diagnostic steps.
 
 ### UI Highlights:
-- Step-by-step workflow (Calibration → Ingestion → Neural Compute → Review)
-- Diagnostic module selection (Bone / Chest)
+- Workflow execution (Calibration → Ingestion → Neural Compute → Review)
+- Diagnostic module selection
 - Confidence index visualization
-- Clinical interpretation and protocol suggestions
-- Emergency warning system
+- Clinical interpretation & protocol suggestions
+- Emergency alert system
 - Printable clinical summary
 
-![Web Interface](assets/Screenshot_2026-01-27_095436.png)
+![Web Interface](Screenshot%202026-01-27%20095436.png)
 
 ---
 
-## 🧪 Datasets Used
+##  Datasets Used
 
 - **NIH Chest X-ray14 Dataset**
-- **COVID-19 & Pneumonia Chest X-ray Dataset**
+- **Chest X-ray (COVID-19 & Pneumonia Dataset)**
 - **Bone X-ray Fracture Dataset**
 
 All images were resized to **224 × 224** and normalized.
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
-### 🔥 AI / ML
+### AI / ML
 - Python
 - PyTorch
 - Torchvision
@@ -152,22 +150,57 @@ All images were resized to **224 × 224** and normalized.
 - OpenCV / PIL
 - NumPy
 
-### 🌐 Frontend
+### Frontend
 - React.js
 - Vite
 - HTML / CSS
 - JavaScript
 
-### ⚙️ Backend
-- Flask / FastAPI
+### Backend
+- FastAPI / Flask
 - REST API
 - PyTorch inference
 
 ---
 
-## ⚡ Installation & Setup
+##  Installation & Setup
 
-### 1️⃣ Clone Repository
+### Clone Repository
 ```bash
 git clone https://github.com/your-username/medical-image-diagnosis-assistant.git
 cd medical-image-diagnosis-assistant
+---
+
+## 📂 Project Folder Structure
+
+```text
+Medical-Image-Diagnosis-Assistant/
+│
+├── api/                          # Backend API (FastAPI / Flask)
+│   ├── main.py                   # API entry point
+│   ├── utils.py                  # Image preprocessing & helper functions
+│   └── __init__.py
+│
+├── frontend/                     # React + Vite frontend
+│   ├── src/                      # UI components and pages
+│   ├── public/                   # Static files
+│   ├── package.json
+│   └── vite.config.js
+│
+├── bone_model.pth                # Bone fracture detection model
+├── chest_model.pth               # Chest X-ray CNN model
+├── vit_small_chest_xray_model.pth# Vision Transformer model (NIH Chest X-ray14)
+│
+├── Screenshot 2026-01-27 092214.png   # Training & validation loss
+├── Screenshot 2026-01-27 092227.png   # Training & validation accuracy
+├── Screenshot 2026-01-27 092342.png   # Test loss curve
+├── Screenshot 2026-01-27 092358.png   # Grad-CAM visualization
+├── Screenshot 2026-01-27 095436.png   # Web application interface
+│
+├── requirements.txt              # Python dependencies
+├── package.json                  # Root project configuration
+├── vercel.json                   # Deployment configuration
+├── .gitignore
+├── .gitattributes
+├── .python-version
+└── README.md
